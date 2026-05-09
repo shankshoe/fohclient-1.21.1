@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
+
+import com.fohclient.FOHclient;
+
 import java.util.Map;
 
 public class FaceTextureManager {
@@ -42,7 +45,7 @@ public class FaceTextureManager {
         try {
             createFolders();
             copyAllDefaultFaces();
-            reloadFaces();
+            ReloadFaces();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -94,61 +97,53 @@ public class FaceTextureManager {
     }
 
 
-    // =========================================
-    // TEXTURE LOADING
-    // =========================================
+    // ------------------------------------------------
+    // Loading new faces after non-procedural addition
+    // ------------------------------------------------
 
-    public static void reloadFaces() {
-
-        LOADED_FACES.clear();
-
+    public static void ReloadFaces() {
         MinecraftClient client = MinecraftClient.getInstance();
+
+        for (Identifier id : LOADED_FACES) {
+            client.getTextureManager().destroyTexture(id);
+        }
+
+        LOADED_FACES.clear(); 
+
 
         try (Stream<Path> paths = Files.list(FACE_FOLDER)) {
 
-            List<Path> images = new ArrayList<>(
-                    paths
-                            .filter(Files::isRegularFile)
-                            .filter(p -> {
-                                String name = p.toString().toLowerCase();
-                                return name.endsWith(".png")
-                                        || name.endsWith(".jpg")
-                                        || name.endsWith(".jpeg");
-                            })
-                            .toList()
-            );
-            Collections.shuffle(images);
+            List<Path> images = paths
+                    .filter(Files::isRegularFile)
+                    .filter(p -> {
+                        String name = p.toString().toLowerCase();
+                        return name.endsWith(".png")
+                                || name.endsWith(".jpg")
+                                || name.endsWith(".jpeg");
+                    })
+                    .toList();
 
             int index = 0;
 
             for (Path path : images) {
 
-                try {
+                try (InputStream in = Files.newInputStream(path)) {
 
-                    NativeImage image = NativeImage.read(
-                            Files.newInputStream(path)
-                    );
+                    NativeImage image = NativeImage.read(in);
 
-                    // optional safety clamp
                     if (image.getWidth() > 2048 || image.getHeight() > 2048) {
                         image.close();
                         continue;
                     }
 
-                    NativeImageBackedTexture texture =
-                            new NativeImageBackedTexture(image);
+                    NativeImageBackedTexture texture = new NativeImageBackedTexture(image);
 
-                    Identifier id = Identifier.of(
-                            "fohclient",
-                            "face_" + index++
-                    );
+                    Identifier id = Identifier.of("fohclient", "face_" + index++);
 
                     client.getTextureManager().registerTexture(id, texture);
-
                     LOADED_FACES.add(id);
 
                 } catch (Exception e) {
-                    System.out.println("[FOH] Failed loading image: " + path);
                     e.printStackTrace();
                 }
             }
@@ -156,10 +151,8 @@ public class FaceTextureManager {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-        System.out.println("[FOH] Loaded faces: " + LOADED_FACES.size());
     }
-
+    
     // =========================================
     // RANDOM SELECTION
     // =========================================

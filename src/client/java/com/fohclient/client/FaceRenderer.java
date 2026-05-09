@@ -1,5 +1,7 @@
 package com.fohclient.client;
 
+import com.fohclient.FOHclient;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
@@ -70,26 +72,22 @@ public class FaceRenderer {
     private static long nextAttemptTick = 0;
 
     private static void trySpawnFace(PlayerEntity player) {
-        // only run on server side if needed
-        if (player.getWorld().isClient()) {
-                return;
-        }
 
         long currentTick = player.getWorld().getTime();
 
         // wait until next scheduled attempt
+        
         if (currentTick < nextAttemptTick) {
                 return;
         }
 
         // schedule the NEXT attempt first
         // 7-10 minutes in ticks
-        nextAttemptTick = currentTick + (
-                (7 * 60 * 20) + RANDOM.nextInt(3 * 60 * 20 + 1)
-        );
+        nextAttemptTick = currentTick + ((7 * 60 * 20) + RANDOM.nextInt(3 * 60 * 20 + 1));
 
-        // 1/10 chance
-        if (RANDOM.nextInt(10) != 0) {
+                
+        // 1/5 chance
+        if (RANDOM.nextInt(5) != 0) {
                 return;
         }
 

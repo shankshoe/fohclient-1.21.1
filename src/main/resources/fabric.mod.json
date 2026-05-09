@@ -2,10 +2,10 @@
 	"schemaVersion": 1,
 	"id": "fohclient",
 	"version": "${version}",
-	"name": "FOHclient",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "faces of mild inconvenience",
+	"description": "Just mildy inconvenient, not horror",
 	"authors": [
-		"Me!"
+		"Chefmakes"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",
